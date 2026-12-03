@@ -166,7 +166,9 @@ demo = gr.Interface(
     description="Paste a URL to check whether it looks like phishing.",
     examples=[
         ["https://www.wikipedia.org"],
+        ["https://github.com"],
         ["http://paypa1-secure-login.xyz/verify@account"],
+        ["https://192.168.1.15/bank/login.php"],
     ],
 )
 
