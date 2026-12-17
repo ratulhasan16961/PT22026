@@ -1,0 +1,50 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: hw6_task_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword123
+      MYSQL_DATABASE: task_db
+      MYSQL_USER: task_user
+      MYSQL_PASSWORD: task_pass123
+    volumes:
+      - hw6_db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - task_net
+
+  backend:
+    build: ./backend
+    container_name: hw6_task_backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: task_db
+      DB_USER: task_user
+      DB_PASSWORD: task_pass123
+    ports:
+      - "5001:5000"
+    networks:
+      - task_net
+
+  frontend:
+    build: ./frontend
+    container_name: hw6_task_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    networks:
+      - task_net
+
+volumes:
+  hw6_db_data:
+
+networks:
+  task_net:
+    driver: bridge

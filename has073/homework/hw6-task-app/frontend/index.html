@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Task Management System</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; background: #f8fafc; }
+    .row { display: flex; gap: 10px; margin-bottom: 20px; }
+    input, select, button { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input { flex: 1; }
+    button { background: #2563eb; color: #fff; border: none; cursor: pointer; font-weight: bold; }
+    .task { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 16px; margin-bottom: 10px; border-radius: 8px; }
+    .badge { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: #e2e8f0; margin-left: 8px; }
+    .actions button { background: #0f172a; margin-left: 6px; padding: 6px 10px; }
+    .actions button.del { background: #dc2626; }
+    #err { color: #dc2626; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Task Management System</h1>
+  <div id="err"></div>
+  <div class="row">
+    <input id="titleInput" type="text" placeholder="Enter new task">
+    <select id="statusInput">
+      <option value="Pending">Pending</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Completed">Completed</option>
+    </select>
+    <button id="addBtn" type="button">Add</button>
+  </div>
+  <div id="taskList"></div>
+  <script>
+    const API = "/api/tasks";
+    async function loadTasks() {
+      try {
+        const r = await fetch(API, { cache: "no-store" });
+        const tasks = await r.json();
+        const box = document.getElementById("taskList");
+        box.innerHTML = "";
+        tasks.forEach(t => {
+          const next = t.status === "Completed" ? "Pending" : "Completed";
+          const el = document.createElement("div");
+          el.className = "task";
+          el.innerHTML = `<div><strong>${t.title}</strong><span class="badge">${t.status}</span></div>
+            <div class="actions">
+              <button type="button" onclick="setStatus(${t.id}, '${next}')">${next}</button>
+              <button type="button" class="del" onclick="delTask(${t.id})">Delete</button>
+            </div>`;
+          box.appendChild(el);
+        });
+      } catch (e) { document.getElementById("err").textContent = e.message; }
+    }
+    async function addTask() {
+      const inp = document.getElementById("titleInput");
+      const st = document.getElementById("statusInput").value;
+      const title = inp.value.trim();
+      if (!title) return;
+      await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, status: st }) });
+      inp.value = "";
+      loadTasks();
+    }
+    async function setStatus(id, status) {
+      await fetch(`${API}/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+      loadTasks();
+    }
+    async function delTask(id) {
+      await fetch(`${API}/${id}`, { method: "DELETE" });
+      loadTasks();
+    }
+    document.getElementById("addBtn").addEventListener("click", addTask);
+    loadTasks();
+  </script>
+</body>
+</html>
